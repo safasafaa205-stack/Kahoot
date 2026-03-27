@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي جاردنر الملكي</title>
+    <style>
+        :root {
+            --royal-burgundy: #800020;
+            --royal-gold: #D4AF37;
+            --royal-turquoise: #008080;
+            --soft-white: #fdfcfb;
+        }
+
+        /* خلفية متحركة ومحفزة */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #800020, #008080, #2c3e50, #D4AF37);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            width: 90%;
+            max-width: 750px;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 3px solid var(--royal-gold);
+            text-align: center;
+            position: relative;
+            transform: scale(0.95);
+            animation: fadeIn 0.8s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        h1 { color: var(--royal-burgundy); text-shadow: 1px 1px 2px #ccc; }
+
+        .question-box {
+            font-size: 1.5rem;
+            margin: 25px 0;
+            color: #2c3e50;
+            font-weight: 700;
+            min-height: 80px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--royal-gold);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* حركات الإجابة */
+        .correct { background-color: #27ae60 !important; color: white !important; border-color: #2ecc71 !important; animation: bounce 0.5s; }
+        .wrong { background-color: #e74c3c !important; color: white !important; border-color: #c0392b !important; animation: shake 0.4s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .btn-next {
+            margin-top: 30px;
+            padding: 12px 40px;
+            background: var(--royal-burgundy);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 4px 15px rgba(128, 0, 32, 0.3);
+        }
+
+        #score-container { display: none; }
+    </style>
+</head>
+<body>
+
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3"></audio>
+
+<div id="game-container">
+    <h1 id="title">🏆 تحدي جاردنر للذكاءات</h1>
+    
+    <div id="quiz-section">
+        <div id="question" class="question-box">السؤال سيظهر هنا...</div>
+        <div id="options" class="options-grid"></div>
+        <button id="next-btn" class="btn-next" onclick="loadNextQuestion()">السؤال التالي ⮕</button>
+    </div>
+
+    <div id="score-container">
+        <h2>✨ النتائج النهائية ✨</h2>
+        <h1 id="final-score" style="font-size: 3rem;">0/10</h1>
+        <p id="feedback-msg" style="font-size: 1.2rem; margin-bottom: 20px;"></p>
+        <button onclick="location.reload()" class="btn-next" style="display:inline-block">خوض التحدي مجدداً</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "شخص يفضل دراسة التاريخ عبر محاكاة الشخصيات في مسرح صامت، وتفكيك الأدوات القديمة لفهم آلية عملها. أي ذكاء يسيطر عليه؟", options: ["الذكاء المكاني", "الذكاء الحركي", "الذكاء المنطقي", "الذكاء الوجودي"], correct: 1 },
+        { q: "عندما يتمكن القائد من إقناع فريقين متنازعين بالوصول لحل وسط عبر استيعاب 'دوافعهم الخفية'. هذا يمثل ذكاءً:", options: ["ذاتياً (Intrapersonal)", "اجتماعياً (Interpersonal)", "لغوياً", "وجودياً"], correct: 1 },
+        { q: "طفل يحب تصنيف الصخور بناءً على أنماط تشكلها الجيولوجي وتأثرها بالمناخ. أي ذكاء يبرز هنا؟", options: ["منطقي رياضي", "بصري مكاني", "طبيعي", "وجودي"], correct: 2 },
+        { q: "القدرة على إدراك الفراغات بين النوتات الموسيقية وتوقع الإيقاع القادم بناءً على المشاعر المنبعثة من اللحن:", options: ["ذكاء موسيقي", "ذكاء منطقي", "ذكاء ذاتي", "ذكاء حركي"], correct: 0 },
+        { q: "كاتب يستخدم استعارات مكنية معقدة لوصف 'مفهوم العدالة' دون استخدام كلمات مباشرة. هذا دمج بين الذكاء اللغوي و:", options: ["الذكاء الاجتماعي", "الذكاء المنطقي", "الذكاء الوجودي", "الذكاء البصري"], correct: 2 },
+        { q: "مهندس معماري يتخيل دوران المبنى بزاوية 360 درجة في عقله قبل رسمه. هذا يمثل أقصى درجات الذكاء:", options: ["المنطقي", "البصري المكاني", "الحركي", "الطبيعي"], correct: 1 },
+        { q: "شخص يمتلك وعياً عميقاً بنقاط ضعفه ويستخدمها كمحفز للنجاح الشخصي دون الحاجة لتقييم خارجي:", options: ["ذكاء اجتماعي", "ذكاء منطقي", "ذكاء ذاتي", "ذكاء وجودي"], correct: 2 },
+        { q: "التساؤل المستمر عن 'ماذا سيحدث للوعي البشري بعد فناء الكون' يقع ضمن نطاق:", options: ["الذكاء الطبيعي", "الذكاء المنطقي", "الذكاء الوجودي", "الذكاء الذاتي"], correct: 2 },
+        { q: "لاعب شطرنج يتوقع 10 نقلات قادمة بناءً على 'أنماط هندسية' يراها على الرقعة:", options: ["بصري مكاني ومنطقي", "لغوي واجتماعي", "حركي وبصري", "طبيعي ومنطقي"], correct: 0 },
+        { q: "أي من هؤلاء ليس من معايير جاردنر لإضافة ذكاء جديد للقائمة؟", options: ["وجود مسار تطوري", "عزل محتمل بسبب تلف دماغي", "القدرة على كسب المال منه", "دعم من علم النفس التجريبي"], correct: 2 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    const qElem = document.getElementById('question');
+    const oElem = document.getElementById('options');
+    const nextBtn = document.getElementById('next-btn');
+    const sCorrect = document.getElementById('sound-correct');
+    const sWrong = document.getElementById('sound-wrong');
+
+    function loadQuestion() {
+        const current = quizData[currentIdx];
+        qElem.innerText = current.q;
+        oElem.innerHTML = '';
+        nextBtn.style.display = 'none';
+        
+        current.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.classList.add('option-btn');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            oElem.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx, btn) {
+        const correctIdx = quizData[currentIdx].correct;
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+        if(idx === correctIdx) {
+            btn.classList.add('correct');
+            sCorrect.play();
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correctIdx].classList.add('correct');
+            sWrong.play();
+        }
+        nextBtn.style.display = 'inline-block';
+    }
+
+    function loadNextQuestion() {
+        currentIdx++;
+        if(currentIdx < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('title').style.display = 'none';
+        const scoreContainer = document.getElementById('score-container');
+        scoreContainer.style.display = 'block';
+        document.getElementById('final-score').innerText = `${score} / ${quizData.length}`;
+        
+        let msg = score > 7 ? "مذهل! أنتِ تمتلكين ذكاءً تحليلياً فائقاً." : "أداء جيد، الذكاءات تتطور بالتدريب الدائم!";
+        document.getElementById('feedback-msg').innerText = msg;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
